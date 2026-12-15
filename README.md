@@ -1,6 +1,6 @@
 # Calculator
 
-A small browser calculator with addition, subtraction, multiplication, division, decimal input, a remembered light/dark theme, and recent calculation history.
+A small HTML, CSS, and JavaScript calculator with addition, subtraction, multiplication, division, decimal input, a remembered light/dark theme, and recent calculation history.
 
 ## Run locally
 
@@ -12,15 +12,10 @@ py -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-## Test the Python version
+## Recent calculation history
 
-The original Flask implementation and its pytest checks are in `milestone1`:
-
-```powershell
-py -m pip install -r milestone1/requirements.txt
-py -m pytest milestone1/tests -q
-```
+The calculator saves the six most recent equations in browser storage. New calculations appear at the top of the list, and **Clear history** removes the saved list.
 
 ## Publish with GitHub Pages
 
-This project’s static entry point is `index.html`. After pushing the repository to GitHub, open the repository’s **Settings**, choose **Pages**, and select the `main` branch with the root folder as the publishing source. GitHub Pages will provide a public site URL when publishing is ready.
+This project’s static entry point is `index.html`. In the repository’s **Settings**, choose **Pages**, and select the `main` branch with the root folder as the publishing source. GitHub Pages will provide a public site URL when publishing is ready.
