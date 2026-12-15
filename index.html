@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple calculator with a saved calculation history.">
+  <title>Calculator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f1f8fd;
+      --card: #ffffff;
+      --field: #f8fbfe;
+      --text: #183247;
+      --muted: #607789;
+      --border: #d8e6f0;
+      --accent: #3198df;
+      --accent-hover: #187fc7;
+      --accent-text: #ffffff;
+      --soft-accent: #e6f4ff;
+      --focus: #1687d4;
+      --error: #b3261e;
+      --success: #26734d;
+      --shadow: 0 16px 42px rgba(36, 88, 124, 0.12);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #101923;
+      --card: #192837;
+      --field: #12202d;
+      --text: #e7f2fa;
+      --muted: #a5bac9;
+      --border: #344b5d;
+      --accent: #63b9f4;
+      --accent-hover: #83caff;
+      --accent-text: #10283a;
+      --soft-accent: #203c52;
+      --focus: #8bd0ff;
+      --error: #ffaaa3;
+      --success: #8be0b0;
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      align-items: center;
+      background: var(--page);
+      color: var(--text);
+      display: flex;
+      font-family: "Segoe UI", Arial, sans-serif;
+      justify-content: center;
+      margin: 0;
+      min-height: 100vh;
+      padding: 1.25rem;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    main {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      max-width: 410px;
+      padding: 1.5rem;
+      width: 100%;
+    }
+
+    .header {
+      align-items: flex-start;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 { font-size: 1.55rem; letter-spacing: -0.035em; margin: 0; }
+    h2 { font-size: 1rem; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin: 0.35rem 0 0; }
+
+    button {
+      border: 0;
+      border-radius: 11px;
+      cursor: pointer;
+      font: inherit;
+      transition: background-color 140ms ease, transform 140ms ease;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .theme-toggle {
+      align-items: center;
+      background: var(--soft-accent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text);
+      display: inline-flex;
+      font-size: 1rem;
+      height: 2.6rem;
+      justify-content: center;
+      padding: 0;
+      width: 2.6rem;
+    }
+
+    label {
+      color: var(--muted);
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin: 1rem 0 0.4rem;
+    }
+
+    input {
+      background: var(--field);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      color: var(--text);
+      font: inherit;
+      font-size: 1rem;
+      padding: 0.8rem 0.85rem;
+      width: 100%;
+    }
+
+    .operation-buttons {
+      display: grid;
+      gap: 0.55rem;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 1.2rem;
+    }
+
+    .operation-buttons button {
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 1.25rem;
+      font-weight: 700;
+      min-height: 2.9rem;
+    }
+
+    .operation-buttons button:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+    .clear-button, .clear-history-button {
+      background: var(--soft-accent);
+      color: var(--text);
+    }
+
+    .clear-button {
+      margin-top: 0.65rem;
+      min-height: 2.65rem;
+      width: 100%;
+    }
+
+    .theme-toggle:hover, .clear-button:hover, .clear-history-button:hover { background: var(--border); }
+    .result, .message { font-size: 0.9rem; line-height: 1.4; margin: 1rem 0 0; min-height: 1.25rem; }
+    .result { color: var(--muted); }
+    .result strong { color: var(--text); font-weight: 700; }
+    .message { color: var(--error); }
+    .message.success { color: var(--success); }
+
+    .history {
+      border-top: 1px solid var(--border);
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+    }
+
+    .history-header { align-items: center; display: flex; justify-content: space-between; gap: 0.5rem; }
+    .clear-history-button { font-size: 0.78rem; padding: 0.4rem 0.6rem; }
+    .history-list { color: var(--muted); font-size: 0.88rem; list-style: none; margin: 0.7rem 0 0; padding: 0; }
+    .history-list li { border-bottom: 1px solid var(--border); padding: 0.45rem 0; }
+    .history-list li:last-child { border-bottom: 0; }
+    .empty-history { color: var(--muted); font-size: 0.86rem; margin: 0.7rem 0 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="header">
+      <div>
+        <h1>Calculator</h1>
+        <p class="subtitle">A little math, made simple.</p>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">☾</button>
+    </header>
+
+    <form id="calculator-form" novalidate>
+      <label for="first-number">First number</label>
+      <input id="first-number" name="first_number" type="number" step="any" placeholder="e.g. 12">
+
+      <label for="second-number">Second number</label>
+      <input id="second-number" name="second_number" type="number" step="any" placeholder="e.g. 3.5">
+
+      <div class="operation-buttons" aria-label="Operations">
+        <button aria-label="Add" data-operation="add" type="submit">+</button>
+        <button aria-label="Subtract" data-operation="subtract" type="submit">−</button>
+        <button aria-label="Multiply" data-operation="multiply" type="submit">×</button>
+        <button aria-label="Divide" data-operation="divide" type="submit">÷</button>
+      </div>
+      <button class="clear-button" id="clear-calculator" type="reset">Clear</button>
+    </form>
+
+    <p class="result" id="result" aria-live="polite"></p>
+    <p class="message" id="message" aria-live="polite"></p>
+
+    <section class="history" aria-labelledby="history-heading">
+      <div class="history-header">
+        <h2 id="history-heading">Recent calculations</h2>
+        <button class="clear-history-button" id="clear-history" type="button">Clear history</button>
+      </div>
+      <p class="empty-history" id="empty-history">Your calculations will appear here.</p>
+      <ul class="history-list" id="history-list" aria-live="polite"></ul>
+    </section>
+  </main>
+
+  <script>
+    const THEME_KEY = "calculator-theme";
+    const HISTORY_KEY = "calculator-history-v1";
+    const MAX_HISTORY_ITEMS = 6;
+
+    const form = document.getElementById("calculator-form");
+    const firstInput = document.getElementById("first-number");
+    const secondInput = document.getElementById("second-number");
+    const resultLine = document.getElementById("result");
+    const messageLine = document.getElementById("message");
+    const historyList = document.getElementById("history-list");
+    const emptyHistory = document.getElementById("empty-history");
+    const themeToggle = document.getElementById("theme-toggle");
+
+    let historyItems = loadHistory();
+
+    function readStorage(key, fallback) {
+      try {
+        const saved = localStorage.getItem(key);
+        return saved === null ? fallback : saved;
+      } catch (error) {
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function loadHistory() {
+      try {
+        const saved = localStorage.getItem(HISTORY_KEY);
+        const parsed = saved ? JSON.parse(saved) : [];
+        return Array.isArray(parsed) ? parsed.filter(item => typeof item === "string").slice(0, MAX_HISTORY_ITEMS) : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      return writeStorage(HISTORY_KEY, JSON.stringify(historyItems));
+    }
+
+    function formatNumber(value) {
+      return String(Number(value.toPrecision(12)));
+    }
+
+    function renderHistory() {
+      historyList.replaceChildren();
+      emptyHistory.hidden = historyItems.length > 0;
+
+      for (const calculation of historyItems) {
+        const item = document.createElement("li");
+        item.textContent = calculation;
+        historyList.appendChild(item);
+      }
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      themeToggle.textContent = theme === "dark" ? "☀" : "☾";
+      themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+      themeToggle.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    }
+
+    const savedTheme = readStorage(THEME_KEY, "light");
+    applyTheme(savedTheme === "dark" ? "dark" : "light");
+    renderHistory();
+
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+      writeStorage(THEME_KEY, nextTheme);
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      resultLine.textContent = "";
+      messageLine.textContent = "";
+      messageLine.classList.remove("success");
+
+      const firstText = firstInput.value.trim();
+      const secondText = secondInput.value.trim();
+      if (!firstText || !secondText) {
+        messageLine.textContent = "Please enter both numbers.";
+        return;
+      }
+
+      const first = Number(firstText);
+      const second = Number(secondText);
+      if (!Number.isFinite(first) || !Number.isFinite(second)) {
+        messageLine.textContent = "Enter valid numbers.";
+        return;
+      }
+
+      const operation = event.submitter.dataset.operation;
+      const symbols = { add: "+", subtract: "−", multiply: "×", divide: "÷" };
+      let answer;
+
+      if (operation === "add") answer = first + second;
+      else if (operation === "subtract") answer = first - second;
+      else if (operation === "multiply") answer = first * second;
+      else if (operation === "divide" && second !== 0) answer = first / second;
+      else if (operation === "divide") {
+        messageLine.textContent = "Cannot divide by zero.";
+        return;
+      } else {
+        messageLine.textContent = "Choose a valid operation.";
+        return;
+      }
+
+      const formattedAnswer = formatNumber(answer);
+      const expression = `${formatNumber(first)} ${symbols[operation]} ${formatNumber(second)} = ${formattedAnswer}`;
+      resultLine.textContent = `Result: ${formattedAnswer}`;
+
+      historyItems = [expression, ...historyItems].slice(0, MAX_HISTORY_ITEMS);
+      renderHistory();
+      if (!saveHistory()) {
+        messageLine.textContent = "Calculation complete, but this browser could not save the history.";
+      }
+    });
+
+    form.addEventListener("reset", () => {
+      resultLine.textContent = "";
+      messageLine.textContent = "";
+      messageLine.classList.remove("success");
+      window.setTimeout(() => firstInput.focus(), 0);
+    });
+
+    document.getElementById("clear-history").addEventListener("click", () => {
+      historyItems = [];
+      renderHistory();
+      if (saveHistory()) {
+        messageLine.classList.add("success");
+        messageLine.textContent = "Calculation history cleared.";
+      } else {
+        messageLine.classList.remove("success");
+        messageLine.textContent = "History cleared for this session, but this browser could not save the change.";
+      }
+    });
+  </script>
+</body>
+</html>
